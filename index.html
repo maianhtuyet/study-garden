@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Khu Vườn Học Tập — Study Garden</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Đầu trang và điều hướng chính -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🌱</div>
+        <div class="brand-text">
+          <h1>Khu Vườn Học Tập</h1>
+          <p>Mỗi mục tiêu là một mầm xanh — tưới cây mỗi ngày để nở hoa kết trái</p>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="Điều hướng chính">
+        <button type="button" class="nav-btn is-active" data-view="garden">
+          <span aria-hidden="true">🏡</span>
+          <span>Khu vườn</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="add">
+          <span aria-hidden="true">🌱</span>
+          <span>Thêm mục tiêu</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="stats">
+          <span aria-hidden="true">📊</span>
+          <span>Thống kê</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Vùng thông báo nhanh (Toast) -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <!-- Nội dung chính chuyển đổi theo trang -->
+    <main class="main-content">
+      <!-- 1. Trang Khu Vườn (Trang chủ) -->
+      <section id="view-garden" class="view is-active" aria-labelledby="garden-heading">
+        <div class="section-header">
+          <div>
+            <h2 id="garden-heading">Khu vườn của bạn</h2>
+            <p id="garden-summary-text" class="section-subtitle">Đang tải khu vườn...</p>
+          </div>
+          <div class="filter-bar" role="group" aria-label="Lọc cây theo trạng thái">
+            <button type="button" class="filter-chip is-active" data-filter="all">Tất cả</button>
+            <button type="button" class="filter-chip" data-filter="active">Đang trồng</button>
+            <button type="button" class="filter-chip" data-filter="completed">Hoàn thành</button>
+            <button type="button" class="filter-chip" data-filter="wilted">Bị héo</button>
+          </div>
+        </div>
+
+        <div id="garden-grid" class="garden-grid"></div>
+      </section>
+
+      <!-- 2. Trang Thêm Mục Tiêu -->
+      <section id="view-add" class="view" aria-labelledby="add-heading" hidden>
+        <div class="section-header">
+          <div>
+            <h2 id="add-heading">Gieo hạt mục tiêu mới</h2>
+            <p class="section-subtitle">Đặt tên mục tiêu, số ngày hoàn thành và chọn loài cây bạn yêu thích</p>
+          </div>
+        </div>
+
+        <div class="add-layout">
+          <form id="add-goal-form" class="card form-card" novalidate>
+            <div class="form-group">
+              <label for="goal-name">Tên mục tiêu học tập <span class="required">*</span></label>
+              <input
+                id="goal-name"
+                name="name"
+                type="text"
+                maxlength="80"
+                placeholder="Ví dụ: Học 500 từ vựng tiếng Anh, Luyện đề Toán..."
+                required
+              />
+              <small id="goal-name-error" class="field-error" hidden></small>
+            </div>
+
+            <div class="form-group">
+              <label for="goal-days">Số ngày cần học (hạn chót) <span class="required">*</span></label>
+              <div class="days-input-row">
+                <input
+                  id="goal-days"
+                  name="targetDays"
+                  type="number"
+                  min="1"
+                  max="365"
+                  value="14"
+                  required
+                />
+                <span class="input-unit">ngày</span>
+              </div>
+              <div class="preset-chips" aria-label="Gợi ý số ngày">
+                <button type="button" class="preset-chip" data-days="7">7 ngày</button>
+                <button type="button" class="preset-chip is-selected" data-days="14">14 ngày</button>
+                <button type="button" class="preset-chip" data-days="21">21 ngày</button>
+                <button type="button" class="preset-chip" data-days="30">30 ngày</button>
+              </div>
+              <small id="goal-days-error" class="field-error" hidden></small>
+            </div>
+
+            <div class="form-group">
+              <label>Loài cây (tùy chọn)</label>
+              <div id="plant-type-options" class="plant-options">
+                <label class="plant-option">
+                  <input type="radio" name="plantType" value="random" checked />
+                  <span class="plant-option-card">
+                    <span class="plant-emoji">🎲</span>
+                    <span class="plant-option-name">Ngẫu nhiên</span>
+                    <span class="plant-option-desc">Bất ngờ thú vị</span>
+                  </span>
+                </label>
+                <label class="plant-option">
+                  <input type="radio" name="plantType" value="sunflower" />
+                  <span class="plant-option-card">
+                    <span class="plant-emoji">🌻</span>
+                    <span class="plant-option-name">Hướng dương</span>
+                    <span class="plant-option-desc">Rực rỡ nắng mai</span>
+                  </span>
+                </label>
+                <label class="plant-option">
+                  <input type="radio" name="plantType" value="tomato" />
+                  <span class="plant-option-card">
+                    <span class="plant-emoji">🍅</span>
+                    <span class="plant-option-name">Cà chua</span>
+                    <span class="plant-option-desc">Sai trĩu quả đỏ</span>
+                  </span>
+                </label>
+                <label class="plant-option">
+                  <input type="radio" name="plantType" value="cherry" />
+                  <span class="plant-option-card">
+                    <span class="plant-emoji">🌸</span>
+                    <span class="plant-option-name">Anh đào</span>
+                    <span class="plant-option-desc">Hoa hồng &amp; quả ngọt</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn btn-secondary" id="cancel-add-btn">Hủy</button>
+              <button type="submit" class="btn btn-primary">🌱 Gieo hạt mục tiêu</button>
+            </div>
+          </form>
+
+          <!-- Xem trước chậu cây -->
+          <aside class="card preview-card" aria-label="Xem trước loài cây">
+            <h3>Xem trước cây trưởng thành</h3>
+            <div id="add-plant-preview" class="preview-svg-box"></div>
+            <p id="add-preview-caption" class="preview-caption"></p>
+            <div class="stage-legend">
+              <h4>6 giai đoạn phát triển</h4>
+              <ol>
+                <li>Hạt giống</li>
+                <li>Nảy mầm</li>
+                <li>Cây non</li>
+                <li>Cây đang lớn</li>
+                <li>Cây trưởng thành</li>
+                <li>Ra hoa &amp; kết trái</li>
+              </ol>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 3. Trang Chi Tiết Mục Tiêu -->
+      <section id="view-detail" class="view" aria-labelledby="detail-title" hidden>
+        <div class="detail-topbar">
+          <button type="button" id="detail-back-btn" class="btn btn-ghost">← Quay lại khu vườn</button>
+          <div class="detail-top-actions">
+            <button type="button" id="detail-edit-btn" class="btn btn-secondary">✏️ Chỉnh sửa</button>
+            <button type="button" id="detail-delete-btn" class="btn btn-danger-outline">🗑️ Xóa mục tiêu</button>
+          </div>
+        </div>
+
+        <div id="detail-content" class="detail-layout"></div>
+      </section>
+
+      <!-- 4. Trang Thống Kê -->
+      <section id="view-stats" class="view" aria-labelledby="stats-heading" hidden>
+        <div class="section-header">
+          <div>
+            <h2 id="stats-heading">Thống kê khu vườn</h2>
+            <p class="section-subtitle">Theo dõi hành trình chăm chỉ và chuỗi ngày học của bạn</p>
+          </div>
+        </div>
+
+        <div id="stats-content" class="stats-layout"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Hộp thoại chỉnh sửa / gia hạn mục tiêu -->
+  <div id="modal-backdrop" class="modal-backdrop" hidden>
+    <div class="modal-dialog card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <h3 id="modal-title">Chỉnh sửa mục tiêu</h3>
+        <button type="button" id="modal-close-btn" class="icon-btn" aria-label="Đóng">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Lớp phủ ăn mừng khi hoàn thành mục tiêu -->
+  <div id="celebration-overlay" class="celebration-overlay" hidden>
+    <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+    <div class="celebration-card card" role="dialog" aria-modal="true" aria-labelledby="celebration-title">
+      <div id="celebration-svg" class="celebration-svg"></div>
+      <h2 id="celebration-title">Chúc mừng! Cây đã nở hoa kết trái!</h2>
+      <p id="celebration-message"></p>
+      <button type="button" id="celebration-close-btn" class="btn btn-primary">🎉 Tuyệt vời!</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
